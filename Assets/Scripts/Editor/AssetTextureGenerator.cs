@@ -28,6 +28,7 @@ public static class AssetTextureGenerator
         CreateItemWrenchSprite();
         CreateStage2EnemySprites();
         CreatePlayer2PSprite();
+        CreateAll16UnitIcons();
 
         AssetDatabase.Refresh();
 
@@ -769,6 +770,83 @@ public static class AssetTextureGenerator
 
         tex.Apply();
         File.WriteAllBytes($"{ASSET_DIR}/Ship_Player_2P.png", tex.EncodeToPNG());
+    }
+
+    // 13. 產生 16 種圖鑑專屬單位 Sprite 圖標
+    private static void CreateAll16UnitIcons()
+    {
+        Color[] themeColors = new Color[]
+        {
+            new Color(0.92f, 0.35f, 0.4f),  // 01: 1P 戰機
+            new Color(0.2f, 0.85f, 0.45f),  // 02: 2P 戰機
+            new Color(0.95f, 0.72f, 0.22f), // 03: 紫晶太陽圓盤機
+            new Color(0.95f, 0.35f, 0.3f),  // 04: 空中氣球浮標
+            new Color(0.65f, 0.7f, 0.75f),  // 05: 鋼翼螺旋槳機
+            new Color(0.9f, 0.8f, 0.15f),   // 06: 發條飛蟲自走機
+            new Color(0.7f, 0.4f, 0.2f),    // 07: 齒輪旋刃攔截機
+            new Color(0.35f, 0.25f, 0.5f),  // 08: 熱氣球轟炸機
+            new Color(0.3f, 0.85f, 0.95f),  // 09: 星芒後鏡浮游砲
+            new Color(0.5f, 0.55f, 0.6f),   // 10: 雙頭蒸汽重砲艇
+            new Color(0.35f, 0.45f, 0.65f), // 11: 重盾守衛
+            new Color(0.25f, 0.75f, 0.95f), // 12: 護盾巡洋艦
+            new Color(0.85f, 0.35f, 0.75f), // 13: Mid-Boss 巨型戰艦
+            new Color(1f, 0.25f, 0.35f),    // 14: 核心水晶 (紅)
+            new Color(0.2f, 0.6f, 1f),      // 15: 核心水晶 (藍/黃)
+            new Color(0.95f, 0.85f, 0.2f)   // 16: 維修扳手
+        };
+
+        for (int i = 0; i < 16; i++)
+        {
+            int size = 64;
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            Color clear = new Color(0, 0, 0, 0);
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                    tex.SetPixel(x, y, clear);
+
+            Vector2 center = new Vector2(size / 2f, size / 2f);
+            Color col = themeColors[i];
+
+            // 圓形/盾形徽章外底
+            float r = 24f;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float d = Vector2.Distance(new Vector2(x, y), center);
+                    if (d <= r)
+                    {
+                        if (d > r - 2.5f)
+                        {
+                            tex.SetPixel(x, y, new Color(0.12f, 0.10f, 0.22f, 1f)); // 深色外框
+                        }
+                        else
+                        {
+                            float shade = 1f - (d / r) * 0.4f;
+                            tex.SetPixel(x, y, new Color(col.r * shade, col.g * shade, col.b * shade, 1f));
+                        }
+                    }
+                }
+            }
+
+            // 內部發光核心幾何造型
+            for (int y = (int)(center.y - 12); y <= (int)(center.y + 12); y++)
+            {
+                for (int x = (int)(center.x - 12); x <= (int)(center.x + 12); x++)
+                {
+                    float distCenter = Vector2.Distance(new Vector2(x, y), center);
+                    if (distCenter <= 9f)
+                    {
+                        tex.SetPixel(x, y, Color.Lerp(Color.white, col, distCenter / 9f));
+                    }
+                }
+            }
+
+            tex.Apply();
+            string fileName = $"Icon_Unit_{i + 1:D2}.png";
+            File.WriteAllBytes($"{ASSET_DIR}/{fileName}", tex.EncodeToPNG());
+            SetTextureAsSprite($"{ASSET_DIR}/{fileName}", 128);
+        }
     }
 }
 
