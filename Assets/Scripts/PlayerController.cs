@@ -1,10 +1,11 @@
+using System.Collections;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
 
 /// <summary>
-/// 戰機控制器：支援 WASD / 方向鍵八向平滑移動，並透過 Camera Viewport 限制在邊界內。
+/// 戰機控制器：支援 WASD / 方向鍵八向平滑移動，並具備受傷無敵閃爍與血量扣除。
 /// </summary>
 [RequireComponent(typeof(Rigidbody2D))]
 [RequireComponent(typeof(BoxCollider2D))]
@@ -21,8 +22,13 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Vector2 maxViewport = new Vector2(0.94f, 0.94f);
 
     private Rigidbody2D rb;
+    private SpriteRenderer sr;
     private Camera targetCamera;
     private Vector2 inputDirection;
+
+    // 受傷無敵時間
+    private bool isInvincible = false;
+    private float invincibilityDuration = 0.8f;
 
     // 用於單元測試/自動驗證模擬輸入
     public bool OverrideInput { get; set; } = false;
@@ -49,12 +55,22 @@ public class PlayerController : MonoBehaviour
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        sr = GetComponent<SpriteRenderer>();
+
         if (rb != null)
         {
             rb.gravityScale = 0f;
             rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
             rb.freezeRotation = true;
         }
+
+        var col = GetComponent<BoxCollider2D>();
+        if (col != null)
+        {
+            col.isTrigger = true;
+        }
+
+        gameObject.tag = "Player";
 
         if (targetCamera == null)
         {
@@ -177,12 +193,56 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// 提供外部或單元測試模擬一步移動與邊界限制
-    /// </summary>
     public void SimulateStep(Vector2 direction, float deltaTime)
     {
         inputDirection = direction.normalized;
         ApplyMovement(deltaTime);
+    }
+
+    public void TakeHit(int damage)
+    {
+        if (isInvincible) return;
+
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.DamagePlayer(damage);
+        }
+
+        StartCoroutine(InvincibilityFlashRoutine());
+    }
+
+    private IEnumerator InvincibilityFlashRoutine()
+    {
+        isInvincible = true;
+        float elapsed = 0f;
+        while (elapsed < invincibilityDuration)
+        {
+            if (sr != null) sr.color = new Color(1f, 0.3f, 0.3f, 0.5f); // 紅光半透明
+            yield return new WaitForSeconds(0.1f);
+            if (sr != null) sr.color = Color.white;
+            yield return new WaitForSeconds(0.1f);
+            elapsed += 0.2f;
+        }
+        if (sr != null) sr.color = Color.white;
+        isInvincible = false;
+    }
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (other.CompareTag("Enemy"))
+        {
+            TakeHit(15);
+            // 敵機碰撞也受創
+            var enemy = other.GetComponent<EnemyBase>();
+            if (enemy != null && enemy.Type != EnemyType.MidBoss)
+            {
+                enemy.TakeDamage(10);
+            }
+        }
+        else if (other.CompareTag("EnemyBullet"))
+        {
+            TakeHit(10);
+            Destroy(other.gameObject);
+        }
     }
 }

@@ -6,6 +6,9 @@ TagManager:
   tags:
   - Enemy
   - Bullet
+  - Crystal
+  - Item
+  - EnemyBullet
   layers:
   - Default
   - TransparentFX

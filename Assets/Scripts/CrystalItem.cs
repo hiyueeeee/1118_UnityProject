@@ -110,7 +110,7 @@ public class CrystalItem : MonoBehaviour
     /// </summary>
     public void OnHitByBullet()
     {
-        // 向上物理彈跳衝量
+        if (rb == null) rb = GetComponent<Rigidbody2D>();
         if (rb != null)
         {
             rb.linearVelocity = new Vector2(Random.Range(-0.8f, 0.8f), bounceImpulse);

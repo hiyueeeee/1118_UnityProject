@@ -34,6 +34,13 @@ public class EnemyBase : MonoBehaviour
     [Header("爆炸特效 Prefab")]
     [SerializeField] private GameObject explosionPrefab;
 
+    [Header("敵機子彈 Prefab")]
+    [SerializeField] private GameObject enemyBulletPrefab;
+
+    [Header("射擊冷卻 (秒)")]
+    [SerializeField] private float shootInterval = 2.0f;
+    private float nextShootTime;
+
     private int currentHp;
     private int currentShield;
     private float lastHitTime = -99f;
@@ -69,11 +76,19 @@ public class EnemyBase : MonoBehaviour
 
         gameObject.tag = "Enemy";
         mainCamera = Camera.main;
+        nextShootTime = Time.time + Random.Range(0.8f, shootInterval);
     }
 
     private void Update()
     {
         transform.Translate(Vector3.down * (speed * Time.deltaTime));
+
+        // 週期性發射敵彈 (MidBoss 與一般機)
+        if (enemyBulletPrefab != null && Time.time >= nextShootTime)
+        {
+            Instantiate(enemyBulletPrefab, transform.position, Quaternion.identity);
+            nextShootTime = Time.time + shootInterval;
+        }
 
         // 護盾敵機機制：未受擊 3 秒後自動充能恢復護盾
         if (enemyType == EnemyType.ShieldGuard && maxShield > 0)
@@ -235,6 +250,18 @@ public class EnemyBase : MonoBehaviour
             int dmg = bullet != null ? bullet.Damage : 1;
             TakeDamage(dmg);
             Destroy(other.gameObject);
+        }
+        else if (other.CompareTag("Player"))
+        {
+            var pc = other.GetComponent<PlayerController>();
+            if (pc != null)
+            {
+                pc.TakeHit(15);
+            }
+            if (enemyType != EnemyType.MidBoss)
+            {
+                Die();
+            }
         }
     }
 }

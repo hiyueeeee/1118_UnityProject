@@ -31,7 +31,7 @@ public class GalleryModalController : MonoBehaviour
     [Header("16 種單位資料")]
     [SerializeField] private List<UnitEntry> unitList = new List<UnitEntry>();
 
-    public GameObject ModalRoot => modalRoot;
+    public GameObject ModalRoot => modalRoot != null ? modalRoot : gameObject;
 
     private void Awake()
     {
@@ -53,27 +53,22 @@ public class GalleryModalController : MonoBehaviour
 
     public void OpenModal()
     {
-        if (modalRoot != null)
-        {
-            modalRoot.SetActive(true);
-            Debug.Log("[GalleryModal] 圖鑑 Modal 已開啟");
-        }
+        if (modalRoot == null) modalRoot = gameObject;
+        modalRoot.SetActive(true);
+        Debug.Log("[GalleryModal] 圖鑑 Modal 已開啟");
     }
 
     public void CloseModal()
     {
-        if (modalRoot != null)
-        {
-            modalRoot.SetActive(false);
-            Debug.Log("[GalleryModal] 圖鑑 Modal 已關閉");
-        }
+        if (modalRoot == null) modalRoot = gameObject;
+        modalRoot.SetActive(false);
+        Debug.Log("[GalleryModal] 圖鑑 Modal 已關閉");
     }
 
     public void ToggleModal()
     {
-        if (modalRoot != null)
-        {
-            modalRoot.SetActive(!modalRoot.activeSelf);
-        }
+        if (modalRoot == null) modalRoot = gameObject;
+        modalRoot.SetActive(!modalRoot.activeSelf);
     }
 }
+

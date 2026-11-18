@@ -6,11 +6,14 @@ using UnityEngine;
 /// </summary>
 public class EnemySpawner : MonoBehaviour
 {
-    [Header("敵機 Prefab")]
+    [Header("敵機 Prefab (基礎)")]
     [SerializeField] private GameObject enemyPrefab;
 
+    [Header("階段 2 多樣敵機 Prefabs")]
+    [SerializeField] private GameObject[] enemyPrefabs;
+
     [Header("生成間隔 (秒)")]
-    [SerializeField] private float spawnInterval = 1.2f;
+    [SerializeField] private float spawnInterval = 1.3f;
 
     [Header("生成 Viewport X 軸範圍 (遊戲視窗內 0.15 ~ 0.85)")]
     [SerializeField] private float minViewportX = 0.15f;
@@ -75,11 +78,23 @@ public class EnemySpawner : MonoBehaviour
         }
     }
 
+    public GameObject[] EnemyPrefabs
+    {
+        get => enemyPrefabs;
+        set => enemyPrefabs = value;
+    }
+
     public GameObject SpawnEnemy()
     {
-        if (enemyPrefab == null)
+        GameObject prefabToSpawn = enemyPrefab;
+        if (enemyPrefabs != null && enemyPrefabs.Length > 0)
         {
-            Debug.LogWarning("[EnemySpawner] enemyPrefab 尚未指定！");
+            prefabToSpawn = enemyPrefabs[Random.Range(0, enemyPrefabs.Length)];
+        }
+
+        if (prefabToSpawn == null)
+        {
+            Debug.LogWarning("[EnemySpawner] 無可用的 enemyPrefab！");
             return null;
         }
 
@@ -94,6 +109,6 @@ public class EnemySpawner : MonoBehaviour
         Vector3 worldPos = targetCamera.ViewportToWorldPoint(spawnViewport);
         worldPos.z = 0f;
 
-        return Instantiate(enemyPrefab, worldPos, Quaternion.identity);
+        return Instantiate(prefabToSpawn, worldPos, Quaternion.identity);
     }
 }

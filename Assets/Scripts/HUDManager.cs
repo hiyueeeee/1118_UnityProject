@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// HUD 管理器：即時同步顯示護盾、裝甲、蓄力條、航程進度、得分與武器狀態。
+/// HUD 管理器：即時同步顯示護盾、裝甲、蓄力條、航程進度、得分、武器狀態，並統一管理 UI 按鈕點擊。
 /// </summary>
 public class HUDManager : MonoBehaviour
 {
@@ -21,16 +21,121 @@ public class HUDManager : MonoBehaviour
     private CrystalType currentWeapon = CrystalType.Red_Vulcan;
     private int weaponLevel = 1;
     private int empCount = 3;
+    private bool soundEnabled = true;
 
     private void Awake()
     {
         if (Instance == null) Instance = this;
         else if (Instance != this) Destroy(gameObject);
+
+        if (hudDisplayText == null)
+        {
+            hudDisplayText = GetComponentInChildren<Text>(true);
+        }
     }
 
     private void Start()
     {
+        if (hudDisplayText == null)
+        {
+            hudDisplayText = GetComponentInChildren<Text>(true);
+        }
+
+        SetupButtonListeners();
         RefreshHUD();
+    }
+
+    private void Update()
+    {
+        if (GameManager.Instance != null)
+        {
+            currentHp = GameManager.Instance.PlayerHp;
+            currentShield = GameManager.Instance.PlayerShield;
+            currentScore = GameManager.Instance.CurrentScore;
+            voyageProgress = GameManager.Instance.VoyageProgress;
+        }
+
+        RefreshHUD();
+    }
+
+    /// <summary>
+    /// 自動於運行時綁定左側面板所有按鈕事件 (音效、暫停、圖鑑、關閉)
+    /// </summary>
+    private void SetupButtonListeners()
+    {
+        // 1. 音效按鈕
+        var btnSoundObj = GameObject.Find("BtnSound");
+        if (btnSoundObj != null)
+        {
+            var btnSound = btnSoundObj.GetComponent<Button>();
+            var txt = btnSoundObj.GetComponentInChildren<Text>(true);
+            if (btnSound != null)
+            {
+                btnSound.onClick.RemoveAllListeners();
+                btnSound.onClick.AddListener(() =>
+                {
+                    soundEnabled = !soundEnabled;
+                    if (txt != null) txt.text = soundEnabled ? "音效: 開啟" : "音效: 關閉";
+                    Debug.Log($"[HUDManager] 音效狀態切換: {(soundEnabled ? "開啟" : "關閉")}");
+                });
+            }
+        }
+
+        // 2. 暫停按鈕
+        var btnPauseObj = GameObject.Find("BtnPause");
+        if (btnPauseObj != null)
+        {
+            var btnPause = btnPauseObj.GetComponent<Button>();
+            if (btnPause != null)
+            {
+                btnPause.onClick.RemoveAllListeners();
+                btnPause.onClick.AddListener(() =>
+                {
+                    if (GameManager.Instance != null)
+                    {
+                        GameManager.Instance.TogglePause();
+                    }
+                });
+            }
+        }
+
+        // 3. 圖鑑開啟按鈕
+        var btnGalleryObj = GameObject.Find("BtnGallery");
+        if (btnGalleryObj != null)
+        {
+            var btnGallery = btnGalleryObj.GetComponent<Button>();
+            if (btnGallery != null)
+            {
+                btnGallery.onClick.RemoveAllListeners();
+                btnGallery.onClick.AddListener(() =>
+                {
+                    var modal = Object.FindAnyObjectByType<GalleryModalController>(FindObjectsInactive.Include);
+                    if (modal != null)
+                    {
+                        modal.OpenModal();
+                    }
+                });
+            }
+        }
+
+        // 4. 圖鑑關閉按鈕
+        var btnCloseObj = GameObject.Find("CloseBtn");
+        if (btnCloseObj != null)
+        {
+            var btnClose = btnCloseObj.GetComponent<Button>();
+            if (btnClose != null)
+            {
+                btnClose.onClick.RemoveAllListeners();
+                btnClose.onClick.AddListener(() =>
+                {
+                    var modal = Object.FindAnyObjectByType<GalleryModalController>(FindObjectsInactive.Include);
+                    if (modal != null)
+                    {
+                        modal.CloseModal();
+                    }
+                });
+            }
+        }
     }
 
     public void UpdateHealth(int hp, int max)
@@ -80,7 +185,11 @@ public class HUDManager : MonoBehaviour
 
     public void RefreshHUD()
     {
-        if (hudDisplayText == null) return;
+        if (hudDisplayText == null)
+        {
+            hudDisplayText = GetComponentInChildren<Text>(true);
+            if (hudDisplayText == null) return;
+        }
 
         string weaponName = currentWeapon switch
         {
@@ -90,10 +199,10 @@ public class HUDManager : MonoBehaviour
             _ => "火神砲"
         };
 
-        int shieldBars = Mathf.RoundToInt((float)currentShield / maxShield * 10f);
-        int hpBars = Mathf.RoundToInt((float)currentHp / maxHp * 10f);
-        int chargeBars = Mathf.RoundToInt(currentCharge * 10f);
-        int voyageBars = Mathf.RoundToInt(voyageProgress / 10f);
+        int shieldBars = Mathf.Clamp(Mathf.RoundToInt((float)currentShield / maxShield * 10f), 0, 10);
+        int hpBars = Mathf.Clamp(Mathf.RoundToInt((float)currentHp / maxHp * 10f), 0, 10);
+        int chargeBars = Mathf.Clamp(Mathf.RoundToInt(currentCharge * 10f), 0, 10);
+        int voyageBars = Mathf.Clamp(Mathf.RoundToInt(voyageProgress / 10f), 0, 10);
 
         string sShield = new string('=', shieldBars).PadRight(10, ' ');
         string sHp = new string('=', hpBars).PadRight(10, ' ');
