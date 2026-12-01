@@ -181,8 +181,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyBase
   enemyType: 0
-  speed: 2.8
+  speed: 2.6
   maxHp: 1
   maxShield: 0
   dropItemPrefab: {fileID: 0}
   explosionPrefab: {fileID: 1230066585092494605, guid: 76117be649e19b940841414963ade4e2, type: 3}
+  enemyBulletPrefab: {fileID: 1722069948344004742, guid: c0b131bba2ccc5149be58c2eadab9313, type: 3}
+  shootInterval: 2

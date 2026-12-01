@@ -186,3 +186,5 @@ MonoBehaviour:
   maxShield: 0
   dropItemPrefab: {fileID: 3286584124194270368, guid: cd279e68f77b1cd429ad13aa8eee00fd, type: 3}
   explosionPrefab: {fileID: 1230066585092494605, guid: 76117be649e19b940841414963ade4e2, type: 3}
+  enemyBulletPrefab: {fileID: 0}
+  shootInterval: 2
