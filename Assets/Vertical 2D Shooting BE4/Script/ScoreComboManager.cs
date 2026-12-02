@@ -19,7 +19,7 @@ public class ScoreComboManager : MonoBehaviour
     [Header("3. 擊殺點 Q 彈連擊飄字 Prefab (UI TMP)")]
     [Tooltip("場景中的 Canvas (RectTransform)")]
     public RectTransform canvasRect;
-    [Tooltip("你做好的 UI TextMeshPro 飄字 Prefab (Combo_Text)")]
+    [Tooltip("做好的 UI TextMeshPro 飄字 Prefab (Combo_Text)")]
     public TMP_Text worldComboPopupPrefab;
     public float popupRiseDistance = 60f; // UI 像素單位，往上飄 60 像素
     public float popupDuration = 0.85f;
@@ -29,6 +29,7 @@ public class ScoreComboManager : MonoBehaviour
     private int _comboCount = 0;
     private float _lastKillTime = -999f;
     private Tween _scoreRollTween;
+    private int _maxCombo = 0;
 
     void Awake()
     {
@@ -92,6 +93,10 @@ public class ScoreComboManager : MonoBehaviour
         if (Time.time - _lastKillTime <= comboWindow)
         {
             _comboCount++;
+            if (_comboCount > _maxCombo)
+            {
+                _maxCombo = _comboCount;
+            }
         }
         else
         {
@@ -177,4 +182,8 @@ public class ScoreComboManager : MonoBehaviour
     }
 
     public int GetCurrentScore() => _currentScore;
+    public int GetMaxCombo()
+    {
+        return _maxCombo;
+    }
 }

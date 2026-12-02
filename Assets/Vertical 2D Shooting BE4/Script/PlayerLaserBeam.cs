@@ -18,5 +18,6 @@ public class PlayerLaserBeam : MonoBehaviour
             enemy.TakeDamage(damagePerTick);
             _nextDamageTime = Time.time + damageInterval;
         }
+        BossController boss = other.GetComponentInParent<BossController>(); if (boss != null) boss.TakeDamage(damagePerTick);
     }
 }

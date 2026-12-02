@@ -18,6 +18,8 @@ public class StageTransitionManager : MonoBehaviour
     [Tooltip("每次閃爍間隔秒數")]
     public float flickerInterval = 0.14f;
 
+    public BossController bossController;
+
     private bool _hasTriggeredStage2 = false;
 
     void Start()
@@ -69,5 +71,7 @@ public class StageTransitionManager : MonoBehaviour
 
         if (smallCloudSpawner != null)
             smallCloudSpawner.SetCloudDarkMode(true);
+
+        if (bossController != null) bossController.StartBossEncounter();
     }
 }

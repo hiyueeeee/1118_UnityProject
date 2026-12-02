@@ -201,7 +201,7 @@ MonoBehaviour:
   dropItemPrefabs:
   - {fileID: 3590811019299543316, guid: 7cc68794a1d83564bb8f3889b74ae514, type: 3}
   - {fileID: 6333907206775569166, guid: d224b1f6acec1fe47bfdc33682d38da0, type: 3}
-  dropChance: 0.3
+  dropChance: 0.8
   canShoot: 0
   enemyBulletPrefab: {fileID: 0}
   firePoint: {fileID: 0}
