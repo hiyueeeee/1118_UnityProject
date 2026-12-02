@@ -106,7 +106,7 @@ GameObject:
   - component: {fileID: 1411525648640616292}
   - component: {fileID: 5032420885149795929}
   m_Layer: 0
-  m_Name: UP_3
+  m_Name: Upgrade_3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

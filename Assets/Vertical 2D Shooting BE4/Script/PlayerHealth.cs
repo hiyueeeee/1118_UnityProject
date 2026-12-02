@@ -135,4 +135,26 @@ public class PlayerHealth : MonoBehaviour
         // 直接停用整個 Player 物件（包含底下的 Follower_1、Follower_2 與 MegaLaser 都會一併關閉）
         gameObject.SetActive(false);
     }
+
+    /// 恢復血量（不超過 maxHp，並平滑更新左上角血條）
+    public void Heal(int amount)
+    {
+        if (_isDead || amount <= 0) return;
+
+        currentHp = Mathf.Clamp(currentHp + amount, 0, maxHp);
+
+        if (hpSlider != null)
+        {
+            hpSlider.DOKill();
+            hpSlider.DOValue(currentHp, 0.25f).SetEase(Ease.OutQuad);
+        }
+
+        // 補血時機身微微閃一下亮綠色回饋
+        if (_sr != null && !_isInvincible)
+        {
+            _sr.DOKill();
+            _sr.color = new Color(0.5f, 1f, 0.6f);
+            _sr.DOColor(Color.white, 0.2f);
+        }
+    }
 }

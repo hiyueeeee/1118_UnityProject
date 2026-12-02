@@ -189,6 +189,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyController
   maxHp: 3
   moveSpeed: 2.2
+  scoreValue: 50
   despawnY: -6.5
   movePattern: 2
   waveAmplitude: 1.5

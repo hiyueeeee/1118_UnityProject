@@ -12,7 +12,7 @@ public class GameOverManager : MonoBehaviour
     public RectTransform quitButtonRect;
     public Button restartButton;
     public Button quitButton;
-
+    
     [Header("2. 進場動畫偏移與時間")]
     public float textStartOffsetY = 500f;    // 失敗文字從上方往下掉的距離
     public float buttonStartOffsetY = -450f; // 兩顆按鈕從底部往上升的距離
@@ -21,6 +21,7 @@ public class GameOverManager : MonoBehaviour
     [Header("3. 開戰關聯腳本 (用來停止出怪與清空畫面)")]
     public NewEnemySpawner enemySpawner;
     public CanvasGroup hpBarCanvasGroup;
+    public CanvasGroup upgradeBarCanvasGroup;
 
     private Vector2 _textTargetPos;
     private Vector2 _restartTargetPos;
@@ -74,6 +75,13 @@ public class GameOverManager : MonoBehaviour
         {
             hpBarCanvasGroup.DOFade(0f, 0.3f);
         }
+
+        if (upgradeBarCanvasGroup != null)
+        {
+            upgradeBarCanvasGroup.DOFade(0f, 0.3f);
+        }
+
+        ScoreComboManager.Instance?.HideScoreUI();
 
         // 2. 將失敗文字移到上方、兩顆按鈕移到底部，並先鎖定按鈕點擊
         if (restartButton != null) restartButton.interactable = false;

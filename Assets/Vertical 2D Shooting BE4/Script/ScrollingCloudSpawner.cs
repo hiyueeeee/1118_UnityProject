@@ -4,11 +4,13 @@ using UnityEngine;
 public class ScrollingCloudSpawner : MonoBehaviour
 {
     [Header("1. 小雲朵圖庫與排序設定")]
-    [Tooltip("把你的幾張小雲 Sprite 拖進來")]
+    [Tooltip("第一關藍白小雲 Sprite")]
     public Sprite[] cloudSprites;
+    [Tooltip("第二關黑白小雲 Sprite（數量與順序對應第一關）")]
+    public Sprite[] stage2CloudSprites;
     [Tooltip("小雲朵的 Sorting Layer（需高於大背景雲、低於戰機與子彈）")]
     public string sortingLayerName = "Default";
-    public int sortingOrder = 5;
+    public int sortingOrder = 7;
 
     [Header("2. 生成數量與範圍 (世界座標)")]
     [Tooltip("畫面上同時維持的小雲數量")]
@@ -33,10 +35,12 @@ public class ScrollingCloudSpawner : MonoBehaviour
         public Transform transform;
         public SpriteRenderer renderer;
         public float speed;
+        public int spriteIndex;
     }
 
     private readonly List<CloudUnit> _clouds = new List<CloudUnit>();
     private bool _isRunning = false;
+    private bool _isDarkMode = false;
 
     /// <summary>
     /// 由 MainMenuController 在戰機就位後呼叫啟動
@@ -45,6 +49,7 @@ public class ScrollingCloudSpawner : MonoBehaviour
     {
         if (_isRunning || cloudSprites == null || cloudSprites.Length == 0) return;
         _isRunning = true;
+        _isDarkMode = false;
 
         for (int i = 0; i < poolSize; i++)
         {
@@ -61,10 +66,41 @@ public class ScrollingCloudSpawner : MonoBehaviour
                 renderer = sr
             };
 
-            // 第一次生成時隨機分布在整個畫面高度內，避免開戰瞬間畫面全空
             ResetCloud(unit, initialFill: true);
             _clouds.Add(unit);
         }
+    }
+
+    /// <summary>
+    /// 切換所有小雲為第二關黑白雲或第一關原色藍白雲（閃爍與轉場時呼叫）
+    /// </summary>
+    public void SetCloudDarkMode(bool isDark)
+    {
+        _isDarkMode = isDark;
+        Sprite[] activeSprites = GetActiveSprites();
+        if (activeSprites == null || activeSprites.Length == 0) return;
+
+        for (int i = 0; i < _clouds.Count; i++)
+        {
+            if (_clouds[i].renderer != null)
+            {
+                int idx = _clouds[i].spriteIndex % activeSprites.Length;
+                _clouds[i].renderer.sprite = activeSprites[idx];
+
+                Color c = Color.white;
+                c.a = cloudAlpha;
+                _clouds[i].renderer.color = c;
+            }
+        }
+    }
+
+    private Sprite[] GetActiveSprites()
+    {
+        if (_isDarkMode && stage2CloudSprites != null && stage2CloudSprites.Length > 0)
+        {
+            return stage2CloudSprites;
+        }
+        return cloudSprites;
     }
 
     void Update()
@@ -76,7 +112,6 @@ public class ScrollingCloudSpawner : MonoBehaviour
             CloudUnit unit = _clouds[i];
             unit.transform.Translate(Vector3.down * (unit.speed * Time.deltaTime), Space.World);
 
-            // 飄出畫面底部後，重新回到畫面上方
             if (unit.transform.position.y < despawnY)
             {
                 ResetCloud(unit, initialFill: false);
@@ -86,18 +121,20 @@ public class ScrollingCloudSpawner : MonoBehaviour
 
     private void ResetCloud(CloudUnit unit, bool initialFill)
     {
-        // 隨機挑一張小雲圖片
-        unit.renderer.sprite = cloudSprites[Random.Range(0, cloudSprites.Length)];
+        Sprite[] activeSprites = GetActiveSprites();
+        if (activeSprites == null || activeSprites.Length == 0) return;
 
-        // 隨機決定大小，並讓「大雲飛得快、小雲飛得慢」產生自然景深
+        unit.spriteIndex = Random.Range(0, activeSprites.Length);
+        unit.renderer.sprite = activeSprites[unit.spriteIndex];
+
         float t = Random.value;
         float scale = Mathf.Lerp(minScale, maxScale, t);
         unit.speed = Mathf.Lerp(minSpeed, maxSpeed, t);
 
         unit.transform.localScale = new Vector3(scale, scale, 1f);
 
-        // 設定半透明（可選，讓小雲不搶走子彈視覺焦點）
-        Color c = unit.renderer.color;
+        // 保持原圖色彩 (Color.white) 並維持設定透明度，保留黑白雲的白色亮部
+        Color c = Color.white;
         c.a = cloudAlpha;
         unit.renderer.color = c;
 

@@ -143,6 +143,8 @@ public class MainMenuController : MonoBehaviour
             if (enemySpawner != null) enemySpawner.StartSpawning();
             if (playerHealth != null) playerHealth.ShowHealthUI();
             if (playerControlScript != null) playerControlScript.enabled = true;
+            if (playerControlScript is NewPlayerController newPlayer) newPlayer.ShowUpgradeUI();
+            ScoreComboManager.Instance?.ShowScoreUI();
         });
     }
 
@@ -257,6 +259,13 @@ public class MainMenuController : MonoBehaviour
             if (playerControlScript != null)
             {
                 playerControlScript.enabled = true;
+            }
+
+            ScoreComboManager.Instance?.ShowScoreUI();
+
+            if (playerControlScript is NewPlayerController newPlayer)
+            {
+                newPlayer.ShowUpgradeUI();
             }
         });
     }

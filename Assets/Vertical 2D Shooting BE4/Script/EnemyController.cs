@@ -13,6 +13,7 @@ public class EnemyController : MonoBehaviour
     [Header("1. 基礎數值")]
     public int maxHp = 3;
     public float moveSpeed = 3.5f;
+    public int scoreValue = 50;
     public float despawnY = -6.5f;
 
     [Header("2. 移動模式設定")]
@@ -186,10 +187,15 @@ public class EnemyController : MonoBehaviour
         transform.DOPunchScale(new Vector3(0.15f, -0.15f, 0f), 0.15f, 5, 0.5f);
     }
 
-    private void Die()
+    private void Die(bool killedByPlayer = true)
     {
         transform.DOKill();
         if (_sr != null) _sr.DOKill();
+
+        if (killedByPlayer && ScoreComboManager.Instance != null)
+        {
+            ScoreComboManager.Instance.RegisterEnemyKill(scoreValue, transform.position);
+        }
 
         if (explosionPrefab != null)
         {
